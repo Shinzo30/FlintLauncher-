@@ -104,6 +104,18 @@ impl Launcher {
             .flex_none()
             .flex_col()
             .gap(px(10.))
+            .child(
+                div()
+                    .flex()
+                    .items_center()
+                    .gap(px(7.))
+                    .child(div().size(px(6.)).rounded(px(2.)).bg(c(n.accent)))
+                    .child(
+                        shell::text(night::CAPTION, c(n.accent_hi))
+                            .font_weight(FontWeight::BOLD)
+                            .child("FLINTLAUNCHER"),
+                    ),
+            )
             .child(state)
             .child(
                 div()
