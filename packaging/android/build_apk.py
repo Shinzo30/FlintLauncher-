@@ -29,6 +29,8 @@ import re
 import shutil
 import subprocess
 import sys
+import struct
+import zlib
 import zipfile
 from pathlib import Path
 
@@ -36,7 +38,7 @@ ROOT = Path(__file__).resolve().parents[2]
 HERE = Path(__file__).resolve().parent
 
 APPLICATION_ID = "io.github.juanluci.starling"
-LABEL = "Starling"
+LABEL = "FlintLauncher"
 # --dev and --preview: an app of its own, installed beside the release (which a build signed with
 # another key cannot install over), with its own folder (StarlingActivity.sharedFolder: StarlingDev,
 # StarlingPreview) and its own sign-in and game files. Preview is what starling-client/starling's
@@ -78,6 +80,54 @@ ICONS = {
     "mipmap-xxhdpi": "128x128",
     "mipmap-xxxhdpi": "256x256",
 }
+
+def launcher_icon(size):
+    """Draw FlintLauncher's own charcoal-and-flint-orange Android launcher icon."""
+    def inside_polygon(x, y, points):
+        inside = False
+        j = len(points) - 1
+        for i, (xi, yi) in enumerate(points):
+            xj, yj = points[j]
+            if (yi > y) != (yj > y):
+                cross = (xj - xi) * (y - yi) / (yj - yi) + xi
+                if x < cross:
+                    inside = not inside
+            j = i
+        return inside
+
+    spark = [(0.50, 0.15), (0.61, 0.40), (0.85, 0.50), (0.61, 0.60),
+             (0.50, 0.85), (0.39, 0.60), (0.15, 0.50), (0.39, 0.40)]
+    shard = [(0.49, 0.31), (0.57, 0.47), (0.50, 0.69), (0.43, 0.53)]
+    pixels = bytearray()
+    for py in range(size):
+        pixels.append(0)
+        for px in range(size):
+            x, y = (px + 0.5) / size, (py + 0.5) / size
+            radius = 0.19
+            cx = min(max(x, radius), 1.0 - radius)
+            cy = min(max(y, radius), 1.0 - radius)
+            if (x - cx) ** 2 + (y - cy) ** 2 > radius ** 2:
+                pixels.extend((0, 0, 0, 0))
+                continue
+            color = (23, 23, 23, 255)
+            if inside_polygon(x, y, spark):
+                color = (255, 122, 24, 255)
+            if inside_polygon(x, y, shard):
+                color = (255, 190, 92, 255)
+            # A small secondary glint gives the mark a distinctive silhouette.
+            if inside_polygon(x, y, [(0.76, 0.20), (0.80, 0.27), (0.87, 0.30),
+                                     (0.80, 0.33), (0.76, 0.40), (0.73, 0.33),
+                                     (0.66, 0.30), (0.73, 0.27)]):
+                color = (255, 166, 67, 255)
+            pixels.extend(color)
+
+    def chunk(kind, data):
+        return (struct.pack(">I", len(data)) + kind + data
+                + struct.pack(">I", zlib.crc32(kind + data) & 0xffffffff))
+
+    header = struct.pack(">IIBBBBB", size, size, 8, 6, 0, 0, 0)
+    return (b"\\x89PNG\\r\\n\\x1a\\n" + chunk(b"IHDR", header)
+            + chunk(b"IDAT", zlib.compress(bytes(pixels), 9)) + chunk(b"IEND", b""))
 # What horizon-prepare reads from its version folder on the phone (assets/prepare-kit.zip):
 # the pins, original sources and verified original exporter classes. The phone
 # runs these against the player's jars; ARM32's runtime has no javac module.
@@ -380,10 +430,7 @@ def link_resources(aapt2, android_jar, out, assets, variant, abi=ABI):
     for folder, size in ICONS.items():
         target = res / folder
         target.mkdir(parents=True)
-        shutil.copyfile(
-            ROOT / "packaging" / "icons" / "hicolor" / size / "apps" / "horizon.png",
-            target / "ic_launcher.png",
-        )
+        (target / "ic_launcher.png").write_bytes(launcher_icon(int(size.split("x")[0])))
     # The window themes (res/: the starting window's icon and background).
     shutil.copytree(HERE / "res", res, dirs_exist_ok=True)
     shortcuts = res / "xml" / "shortcuts.xml"
