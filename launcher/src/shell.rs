@@ -153,7 +153,7 @@ pub fn tab(id: impl Into<SharedString>, label: &str, active: bool, t: &Theme) ->
     keyboard(
         track_hover(
             d.child(
-                text(night::UI, c(if active { n.ink } else { n.ink_soft }))
+                text(night::UI, c(if active { n.accent_hi } else { n.ink_soft }))
                     .relative()
                     .child(label.to_string()),
             ),
