@@ -417,10 +417,15 @@ pub fn tab(
         .font_family(horizon_theme::glass::FONT)
         .text_size(px(15.))
         .line_height(px(20.));
+    let active_ink = if light() {
+        color(0xb84c00)
+    } else {
+        color(look().accent)
+    };
     let d = if open {
         d.bg(white(fill::ACTIVE))
             .font_weight(FontWeight::MEDIUM)
-            .text_color(white(ink::FULL))
+            .text_color(active_ink)
     } else {
         d.text_color(white(ink::BODY))
             .hover(|s| s.text_color(white(ink::FULL)))
@@ -440,7 +445,7 @@ pub fn count_tab(
     open: bool,
     t: &Theme,
 ) -> Stateful<Div> {
-    let colour = white(if open { ink::FULL } else { ink::BODY });
+    let colour = if open { if light() { color(0xb84c00) } else { color(look().accent) } } else { white(ink::BODY) };
     tab(id, "", open, t)
         .children(icon_name.map(|n| icon(n, 16., colour)))
         .child(label.into())
