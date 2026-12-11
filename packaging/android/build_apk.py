@@ -126,7 +126,7 @@ def launcher_icon(size):
                 + struct.pack(">I", zlib.crc32(kind + data) & 0xffffffff))
 
     header = struct.pack(">IIBBBBB", size, size, 8, 6, 0, 0, 0)
-    return (b"\\x89PNG\\r\\n\\x1a\\n" + chunk(b"IHDR", header)
+    return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", header)
             + chunk(b"IDAT", zlib.compress(bytes(pixels), 9)) + chunk(b"IEND", b""))
 # What horizon-prepare reads from its version folder on the phone (assets/prepare-kit.zip):
 # the pins, original sources and verified original exporter classes. The phone
