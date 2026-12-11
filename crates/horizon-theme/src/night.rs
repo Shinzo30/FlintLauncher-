@@ -1,5 +1,5 @@
 //! The launcher's night look ("Night" in `docs/design-system.md`): a pixel night sky that turns to
-//! a sunset at the bottom, plates over it only where text needs them, one violet for the main
+//! a sunset at the bottom, plates over it only where text needs them, one flint-orange accent for the main
 //! action, focus and progress, and Bricolage Grotesque (SIL OFL 1.1, `fonts/OFL-BricolageGrotesque.txt`).
 //! Light players get the same look at dawn ([`DAWN`]). The game's menus don't use it.
 use crate::{step, Blocks, Step, Web};
@@ -103,9 +103,9 @@ pub const NIGHT: Night = Night {
     ink: 0xf4f2ff,
     ink_soft: 0xcfc9ea,
     muted: 0xa59fc6,
-    accent: 0x7656fa,
-    accent_hi: 0xa08cff,
-    on_accent: 0xffffff,
+    accent: 0xff7a18,
+    accent_hi: 0xffad66,
+    on_accent: 0x171717,
     success: 0x5fd39a,
     warn: 0xf5b45a,
     danger: 0xff8a78,
@@ -136,8 +136,8 @@ pub const DAWN: Night = Night {
     ink: 0x1b1530,
     ink_soft: 0x3b3354,
     muted: 0x585071,
-    accent: 0x5b3fd6,
-    accent_hi: 0x5333c9,
+    accent: 0xb84c00,
+    accent_hi: 0xa84300,
     on_accent: 0xffffff,
     success: 0x136336,
     warn: 0x7a4f00,
