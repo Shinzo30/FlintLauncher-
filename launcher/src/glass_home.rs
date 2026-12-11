@@ -126,6 +126,22 @@ impl Launcher {
             .flex_col()
             .min_w_0()
             .pt(px(64. - crate::glass::CONTENT_INSET))
+            .child(
+                div()
+                    .flex()
+                    .items_center()
+                    .gap(px(7.))
+                    .child(
+                        div()
+                            .size(px(8.))
+                            .rounded(px(2.))
+                            .bg(ui::color(ui::look().accent)),
+                    )
+                    .child(
+                        ui::text(11., FontWeight::BOLD, ink::STRONG)
+                            .child("FLINTLAUNCHER"),
+                    ),
+            )
             .child(self.edition_tabs(java.is_some(), cx))
             .child(self.home_title(cx))
             .child(self.played_text(cx))
